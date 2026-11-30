@@ -324,9 +324,7 @@ class ReservationChangeRequestServiceTest {
         reservation.setId(1L);
 
         ReservationChangeRequest reservationChangeRequest = new ReservationChangeRequest(reservation, user,
-                RequestType.MODIFICATION);
-        reservationChangeRequest.setRequestedStartDate(LocalDate.now());
-        reservationChangeRequest.setRequestedEndDate(LocalDate.now().plusDays(10));
+                RequestType.MODIFICATION, LocalDate.now(), LocalDate.now().plusDays(10));
         reservationChangeRequest.setId(1L);
 
         when(reservationChangeRequestRepository.findById(anyLong())).thenReturn(Optional.of(reservationChangeRequest));
@@ -356,7 +354,7 @@ class ReservationChangeRequestServiceTest {
         Room r1 = new Room();
 
         Reservation reservation = new Reservation("RSV-123", r1, new User(), BigDecimal.TEN, false,
-                LocalDateTime.now(), LocalDate.now(), LocalDate.now().plusDays(10));
+                LocalDateTime.now(), LocalDate.now(), LocalDate.now().plusDays(10), ReservationStatus.ACTIVE);
         reservation.setId(1L);
 
         ReservationChangeRequest reservationChangeRequest = new ReservationChangeRequest(reservation, user,
