@@ -356,7 +356,7 @@ class ReservationChangeRequestServiceTest {
         Room r1 = new Room();
 
         Reservation reservation = new Reservation("RSV-123", r1, new User(), BigDecimal.TEN, false,
-                LocalDateTime.now(), LocalDate.now(), LocalDate.now().plusDays(10));
+                LocalDateTime.now(), LocalDate.now(), LocalDate.now().plusDays(10), ReservationStatus.ACTIVE);
         reservation.setId(1L);
 
         ReservationChangeRequest reservationChangeRequest = new ReservationChangeRequest(reservation, user,
