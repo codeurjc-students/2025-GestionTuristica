@@ -44,4 +44,13 @@ public class ReservationChangeRequest {
         this.user = user;
         this.type = type;
     }
+
+    public ReservationChangeRequest(Reservation reservation, User user, RequestType type,
+                                    LocalDate requestedStartDate, LocalDate requestedEndDate) {
+        this.reservation = reservation;
+        this.user = user;
+        this.type = type;
+        this.requestedStartDate = requestedStartDate;
+        this.requestedEndDate = requestedEndDate;
+    }
 }
