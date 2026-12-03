@@ -2,15 +2,17 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Page } from "../shared/pagination/page";
+import { EditableImage } from "./image-service";
 
 export interface Room {
-        id: number;
-        name: string;
-        description: string;
-        price: number;
-        rating?: number;
-        mainImageUrl?: string;
-    };
+    id: number;
+    name: string;
+    description: string;
+    price: number;
+    rating?: number;
+    mainImageUrl?: string;
+    clientId?: string;
+};
 export interface Hotel {
     id: number;
     name: string;
@@ -34,6 +36,7 @@ export interface HotelRequest {
     stars: number;
     slug: string;
     rooms: RoomRequest[];
+    images: EditableImage[];
 }
 
 export interface RoomRequest {
@@ -41,6 +44,7 @@ export interface RoomRequest {
     name: string;
     description: string;
     price: number;
+    clientId?: string;
 }
 
 export interface HotelFilters {
@@ -58,10 +62,10 @@ export class HotelService {
 
     private readonly apiUrl = 'http://localhost:8080/api/v1';
 
-    constructor(private readonly http: HttpClient){}
+    constructor(private readonly http: HttpClient) { }
 
     getHotels(page: number, filters?: HotelFilters): Observable<Page<Hotel>> {
-        const params = Object.fromEntries(Object.entries({page, ...filters}).filter(([_, value]) => (value !== undefined && value !== '')));
+        const params = Object.fromEntries(Object.entries({ page, ...filters }).filter(([_, value]) => (value !== undefined && value !== '')));
 
         return this.http.get<Page<Hotel>>(this.apiUrl + "/hotels", { params });
     }
