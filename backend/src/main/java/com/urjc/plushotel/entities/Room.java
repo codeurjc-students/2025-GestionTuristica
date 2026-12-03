@@ -36,6 +36,8 @@ public class Room {
     @JsonIgnore
     private List<Reservation> reservations = new ArrayList<>();
     private boolean deleted = false;
+    @Transient
+    private String clientId;
 
     public Room(String name, String description, BigDecimal price, Hotel hotel) {
         this.name = name;
