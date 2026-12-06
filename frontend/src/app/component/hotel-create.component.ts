@@ -1,15 +1,17 @@
 import { DialogService } from './../services/dialog.service';
 
-import { Component } from "@angular/core";
+import { Component, ViewChild } from "@angular/core";
 import { FormsModule, NgForm } from "@angular/forms";
 import { Router } from "@angular/router";
 import { HotelService, HotelRequest, RoomRequest } from "../services/hotel.service";
 import { StarRating } from "./star-rating/star-rating";
+import { EditableImage } from '../services/image-service';
+import { HotelImages } from './hotel-images/hotel-images';
 
 @Component({
     selector: 'hotel-create',
     standalone: true,
-    imports: [FormsModule, StarRating],
+    imports: [FormsModule, StarRating, HotelImages],
     templateUrl: './hotel-create.component.html',
     styleUrl: './hotel-create.component.scss'
 })
@@ -23,17 +25,21 @@ export class HotelCreateComponent {
         address: '',
         stars: 1,
         slug: '',
-        rooms: [] as RoomRequest[]
+        rooms: [] as RoomRequest[],
+        images: [] as EditableImage[]
     };
 
 
     roomModel: RoomRequest = {
         name: '',
         description: '',
-        price: 0,
+        price: 0
     }
 
     showForm: boolean = false;
+
+    @ViewChild(HotelImages)
+    hotelImages!: HotelImages;
 
     constructor(private readonly hotelService: HotelService, private readonly router: Router, private readonly dialogService: DialogService) { }
 
@@ -44,15 +50,14 @@ export class HotelCreateComponent {
         }
 
         this.hotelModel.slug = this.hotelModel.name.toLowerCase().replaceAll(' ', '-').replaceAll('ñ', 'n').replaceAll(/[^\w-]+/g, '');
-        if (this.hotelService.create) {
-            this.hotelService.create(this.hotelModel).subscribe({
-                next: () => this.dialogService.infoDialog('Éxito', 'El hotel se ha creado correctamente.').subscribe(_ => this.router.navigate(['/hotels/' + this.hotelModel.slug + '/images'])),
-                error: () => this.dialogService.infoDialog('Error', 'Ha habido un error creando el hotel')
-            });
-        } else {
-            console.log('Form value:', this.hotelModel);
-            this.router.navigate(['/']);
-        }
+        this.hotelService.create(this.hotelModel).subscribe({
+            next: data => {
+                this.hotelImages.assignRoomIds(data.rooms);
+                this.hotelImages.updateImages(data.slug);
+                this.dialogService.infoDialog('Éxito', 'El hotel se ha creado correctamente.').subscribe(() => this.router.navigate(['/']));
+            },
+            error: () => this.dialogService.infoDialog('Error', 'Ha habido un error creando el hotel')
+        });
     }
 
     toggleRoomFormVisibility() {
@@ -65,13 +70,20 @@ export class HotelCreateComponent {
             return;
         }
 
-        this.hotelModel.rooms.push(this.roomModel);
+        const roomKey = this.hotelImages.initializeRoom(this.roomModel.name); // sería añadir el nombre, pero revisar cómo hacerlo bien
+        this.hotelModel.rooms.push(
+            {
+                ...this.roomModel,
+                clientId: roomKey
+            }
+        );
         this.resetRoomForm();
         this.toggleRoomFormVisibility();
     }
 
     removeRoom(room: RoomRequest) {
         this.hotelModel.rooms = this.hotelModel.rooms.filter(r => r !== room);
+        this.hotelImages.deleteRoomImages(room.clientId!); // en principio está bien, pero revisar
     }
 
     resetRoomForm() {

@@ -3,11 +3,22 @@
     padding: 2rem;
 }
 
+.hotel-form-images-wrapper {
+    display: flex;
+    flex-direction: row;
+    padding: 2rem;
+    gap: 3rem;
+}
+
 .hotel-creation-form {
     display: flex;
     flex-direction: column;
     width: 50%;
     margin: 0 auto;
+}
+
+.hotel-images-wrapper {
+    width: 50%;
 }
 
 .hotel-info-wrapper {
@@ -25,9 +36,9 @@ textarea {
 .room-creation-wrapper {
     display: flex;
     flex-direction: column;
-    margin: 1rem auto;
+    margin-top: 2rem;
     gap: 1rem;
-    width: 70%;
+    width: 90%;
 }
 
 .actions {
@@ -48,9 +59,8 @@ textarea {
 .room-card {
     display: flex;
     flex-direction: column;
-    margin: 1rem auto;
     gap: 1rem;
-    width: 80%;
+    width: 90%;
 }
 
 .room-name {
