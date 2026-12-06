@@ -81,7 +81,15 @@ public class HotelService {
         savedHotel.setStars(hotel.getStars());
         savedHotel.setSlug(hotel.getSlug());
 
-        Set<Long> updatedRoomIds = new HashSet<>();
+        Set<Long> updatedRoomIds =
+                hotel.getRooms().stream().map(Room::getId).filter(Objects::nonNull).collect(Collectors.toSet());
+
+        List<Room> roomsToDelete =
+                savedHotel.getRooms().stream().filter(room -> (!room.isDeleted() && !updatedRoomIds.contains(room.getId()))).toList();
+
+        for (Room room : roomsToDelete) {
+            deleteRoom(room);
+        }
 
         for (Room roomRequest : hotel.getRooms()) {
             if (roomRequest.getId() == null) {
@@ -92,16 +100,13 @@ public class HotelService {
                 existingRoom.setName(roomRequest.getName());
                 existingRoom.setDescription(roomRequest.getDescription());
                 existingRoom.setPrice(roomRequest.getPrice());
+                existingRoom.setClientId(roomRequest.getClientId());
 
                 updatedRoomIds.add(existingRoom.getId());
             }
         }
 
-        for (Room room : savedHotel.getRooms()) {
-            if (room.getId() != null && !updatedRoomIds.contains(room.getId())) {
-                deleteRoom(room);
-            }
-        }
+        Hotel updatedHotel = hotelRepository.save(savedHotel);
 
         return hotelRepository.save(savedHotel);
     }
