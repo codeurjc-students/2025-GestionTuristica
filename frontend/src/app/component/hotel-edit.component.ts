@@ -1,15 +1,18 @@
 import { HotelRequest, HotelService, RoomRequest } from './../services/hotel.service';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Hotel } from '../services/hotel.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { RoomService } from '../services/room.service';
 import { StarRating } from "./star-rating/star-rating";
+import { EditableImage } from '../services/image-service';
+import { HotelImages } from './hotel-images/hotel-images';
+import { DialogService } from '../services/dialog.service';
 
 @Component({
   selector: 'hotel-edit',
   standalone: true,
-  imports: [FormsModule, StarRating],
+  imports: [FormsModule, StarRating, HotelImages],
   templateUrl: './hotel-edit.component.html',
   styleUrl: './hotel-edit.component.scss'
 })
@@ -25,7 +28,8 @@ export class HotelEdit implements OnInit {
     address: '',
     stars: 1,
     slug: '',
-    rooms: [] as RoomRequest[]
+    rooms: [] as RoomRequest[],
+    images: [] as EditableImage[]
   };
 
   selectedRoomIndex: number = -1;
@@ -34,11 +38,15 @@ export class HotelEdit implements OnInit {
   updatingRoom = false;
   roomModel: RoomRequest = { name: '', description: '', price: 0 };
 
+  @ViewChild(HotelImages)
+  hotelImages!: HotelImages;
+
   constructor(
     private readonly route: ActivatedRoute,
     private readonly hotelService: HotelService,
     private readonly roomService: RoomService,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly dialogService: DialogService
   ) { };
 
   ngOnInit() {
@@ -47,10 +55,18 @@ export class HotelEdit implements OnInit {
     this.hotelService.getHotelBySlug(this.slug).subscribe({
       next: (data) => {
         this.hotel = data;
-        this.hotelModel = this.hotel;
+        this.hotelModel = {
+          ...this.hotel,
+          images: []
+        };
         this.loadRooms();
+        this.hotelImages.loadHotelImages(this.slug);
       },
-      error: () => this.router.navigate(['/error'])
+      error: () => {
+        this.dialogService.infoDialog('Error', 'Ha ocurrido un error intentando cargar el hotel. Inténtalo de nuevo más tarde.').subscribe(
+          () => this.router.navigate(['/'])
+        );
+      }
     })
   }
 
@@ -58,10 +74,16 @@ export class HotelEdit implements OnInit {
     let oldSlug = this.hotelModel.slug;
     this.hotelModel.slug = this.hotelModel.name.toLowerCase().replaceAll(' ', '-').replaceAll('ñ', 'n').replaceAll(/[^\w-]+/g, '');
     this.hotelService.updateHotel(this.hotelModel, oldSlug).subscribe({
-      next: () => {
-        this.router.navigate(['/hotels/' + this.hotelModel.slug + '/images']);
+      next: (data) => {
+        this.hotelImages.assignRoomIds(data.rooms);
+        this.hotelImages.updateImages(data.slug);
+        this.dialogService.infoDialog('Éxito', 'El hotel se ha actualizado correctamente.').subscribe(() => this.router.navigate(['/']));
       },
-      error: () => this.router.navigate(['/error'])
+      error: () => {
+        this.dialogService.infoDialog('Error', 'Ha ocurrido un error actualizando el hotel. Inténdtalo de nuevo más tarde.').subscribe(
+          () => this.router.navigate(['/'])
+        )
+      }
     });
   }
 
@@ -105,13 +127,23 @@ export class HotelEdit implements OnInit {
 
   addRoom() {
     this.hotelModel.rooms = this.hotelModel.rooms || [];
-    this.hotelModel.rooms.push({ ...this.roomModel });
+    const roomKey = this.hotelImages.initializeRoom(this.roomModel.name);
+    this.hotelModel.rooms.push(
+      {
+        ...this.roomModel,
+        clientId: roomKey
+      }
+    );
     this.resetRoomForm();
     this.toggleRoomFormVisibility();
   }
 
   updateRoom() {
-    Object.assign(this.hotelModel.rooms[this.selectedRoomIndex], this.roomModel)
+    const room = this.hotelModel.rooms[this.selectedRoomIndex];
+    Object.assign(room, this.roomModel);
+    if (room.clientId) {
+      this.hotelImages.updateRoomName(room.clientId, room.name);
+    }
     this.resetRoomForm();
     this.toggleRoomFormVisibility();
     this.resetSelectedRoomIndex();
@@ -133,14 +165,23 @@ export class HotelEdit implements OnInit {
 
   removeRoom(room: RoomRequest) {
     this.hotelModel.rooms = this.hotelModel.rooms.filter(r => r !== room);
+    this.hotelImages.deleteRoomImages(room.clientId!);
   }
 
   loadRooms() {
     this.roomService.getNonPaginatedRoomsByHotelSlug(this.hotel.slug).subscribe({
       next: (data) => {
         this.hotelModel.rooms = data;
+        for (const room of this.hotelModel.rooms) {
+          room.clientId = this.hotelImages.initializeRoom(room.name, room.id);
+          this.hotelImages.loadRoomImages(room.id!);
+        }
       },
-      error: () => this.router.navigate(['/error'])
+      error: () => {
+        this.dialogService.infoDialog('Error', 'Ha ocurrido un error intentando cargar el hotel. Inténtalo de nuevo más tarde.').subscribe(
+          () => this.router.navigate(['/'])
+        );
+      }
     });
   }
 
