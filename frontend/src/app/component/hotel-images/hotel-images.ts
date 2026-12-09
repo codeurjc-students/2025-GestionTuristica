@@ -165,6 +165,8 @@ export class HotelImages {
     deleteRoomImages(clientId: string) {
         const index = this.roomImages.findIndex(room => room.clientId == clientId);
 
+        if (index === -1) return;
+
         const roomImagesToDelete = this.roomImages[index];
 
         for (const image of roomImagesToDelete.images) {
