@@ -104,6 +104,7 @@ export class HotelImages {
             image.roomKey = undefined;
         } else {
             image.type = 'ROOM';
+            image.roomId = undefined;
             const roomKey = listId.replace('room-', '');
             image.roomKey = roomKey;
         }
