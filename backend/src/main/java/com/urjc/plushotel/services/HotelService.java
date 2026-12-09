@@ -52,7 +52,7 @@ public class HotelService {
     }
 
     public HotelDTO getHotelBySlug(String slug) {
-        return convertToDTO(findBySlug(slug));
+        return HotelDTOMapper.hotelCreateDtoMapper(findBySlug(slug));
     }
 
     public Hotel findBySlug(String slug) {

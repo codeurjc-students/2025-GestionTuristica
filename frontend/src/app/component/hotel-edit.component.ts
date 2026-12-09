@@ -164,20 +164,10 @@ export class HotelEdit implements OnInit {
   }
 
   loadRooms() {
-    this.roomService.getNonPaginatedRoomsByHotelSlug(this.hotel.slug).subscribe({
-      next: (data) => {
-        this.hotelModel.rooms = data;
-        for (const room of this.hotelModel.rooms) {
-          room.clientId = this.hotelImages.initializeRoom(room.name, room.id);
-          this.hotelImages.loadRoomImages(room.id!);
-        }
-      },
-      error: () => {
-        this.dialogService.infoDialog('Error', 'Ha ocurrido un error intentando cargar el hotel. Inténtalo de nuevo más tarde.').subscribe(
-          () => this.router.navigate(['/'])
-        );
-      }
-    });
+    for (const room of this.hotelModel.rooms) {
+      room.clientId = this.hotelImages.initializeRoom(room.name, room.id);
+      this.hotelImages.loadRoomImages(room.id!);
+    }
   }
 
   resetRoomForm() {
