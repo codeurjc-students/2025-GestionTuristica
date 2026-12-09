@@ -70,7 +70,7 @@ export class HotelCreateComponent {
             return;
         }
 
-        const roomKey = this.hotelImages.initializeRoom(this.roomModel.name); // sería añadir el nombre, pero revisar cómo hacerlo bien
+        const roomKey = this.hotelImages.initializeRoom(this.roomModel.name);
         this.hotelModel.rooms.push(
             {
                 ...this.roomModel,
@@ -83,7 +83,7 @@ export class HotelCreateComponent {
 
     removeRoom(room: RoomRequest) {
         this.hotelModel.rooms = this.hotelModel.rooms.filter(r => r !== room);
-        this.hotelImages.deleteRoomImages(room.clientId!); // en principio está bien, pero revisar
+        this.hotelImages.deleteRoomImages(room.clientId!);
     }
 
     resetRoomForm() {
