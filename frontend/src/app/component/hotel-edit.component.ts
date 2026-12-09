@@ -5,7 +5,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { RoomService } from '../services/room.service';
 import { StarRating } from "./star-rating/star-rating";
-import { EditableImage } from '../services/image-service';
 import { HotelImages } from './hotel-images/hotel-images';
 import { DialogService } from '../services/dialog.service';
 
@@ -28,8 +27,7 @@ export class HotelEdit implements OnInit {
     address: '',
     stars: 1,
     slug: '',
-    rooms: [] as RoomRequest[],
-    images: [] as EditableImage[]
+    rooms: [] as RoomRequest[]
   };
 
   selectedRoomIndex: number = -1;
@@ -55,10 +53,7 @@ export class HotelEdit implements OnInit {
     this.hotelService.getHotelBySlug(this.slug).subscribe({
       next: (data) => {
         this.hotel = data;
-        this.hotelModel = {
-          ...this.hotel,
-          images: []
-        };
+        this.hotelModel = this.hotel
         this.loadRooms();
         this.hotelImages.loadHotelImages(this.slug);
       },

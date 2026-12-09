@@ -5,7 +5,6 @@ import { FormsModule, NgForm } from "@angular/forms";
 import { Router } from "@angular/router";
 import { HotelService, HotelRequest, RoomRequest } from "../services/hotel.service";
 import { StarRating } from "./star-rating/star-rating";
-import { EditableImage } from '../services/image-service';
 import { HotelImages } from './hotel-images/hotel-images';
 
 @Component({
@@ -25,8 +24,7 @@ export class HotelCreateComponent {
         address: '',
         stars: 1,
         slug: '',
-        rooms: [] as RoomRequest[],
-        images: [] as EditableImage[]
+        rooms: [] as RoomRequest[]
     };
 
 

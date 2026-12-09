@@ -2,7 +2,6 @@ import { Injectable } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { Observable } from "rxjs";
 import { Page } from "../shared/pagination/page";
-import { EditableImage } from "./image-service";
 
 export interface Room {
     id: number;
@@ -36,7 +35,6 @@ export interface HotelRequest {
     stars: number;
     slug: string;
     rooms: RoomRequest[];
-    images: EditableImage[];
 }
 
 export interface RoomRequest {
