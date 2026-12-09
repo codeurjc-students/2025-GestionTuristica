@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { HotelCreateComponent } from "./hotel-create.component";
-import { HotelService, Room } from "../services/hotel.service";
+import { HotelService, Room, RoomRequest } from "../services/hotel.service";
 import { Router } from "@angular/router";
 import { of } from 'rxjs';
 import { NgForm } from "@angular/forms";
@@ -13,9 +13,20 @@ describe('HotelCreateComponent', () => {
     let routerMock: any;
     let dialogServiceMock: any;
 
+    const mockHotel = {
+        name: 'HotelTest',
+        description: 'Test hotel',
+        country: 'CountryTest',
+        city: "CityTest",
+        address: 'AddressTest',
+        stars: 4,
+        slug: 'hotel-test',
+        rooms: []
+    };
+
     beforeEach(async () => {
         hotelServiceMock = {
-            create: jasmine.createSpy('create').and.returnValue(of({}))
+            create: jasmine.createSpy('create').and.returnValue(of({ mockHotel }))
         };
 
         routerMock = {
@@ -39,6 +50,11 @@ describe('HotelCreateComponent', () => {
         fixture = TestBed.createComponent(HotelCreateComponent);
         component = fixture.componentInstance;
         fixture.detectChanges();
+
+        spyOn(component.hotelImages, 'initializeRoom').and.returnValue('aaaa-bbbb-cccc');
+        spyOn(component.hotelImages, 'deleteRoomImages').and.returnValue();
+        spyOn(component.hotelImages, 'assignRoomIds').and.returnValue();
+        spyOn(component.hotelImages, 'updateImages').and.returnValue();
     });
 
     it('Create component', () => {
@@ -55,15 +71,18 @@ describe('HotelCreateComponent', () => {
         component.hotelModel.name = 'Hotel Test';
         component.submit(new NgForm([], []));
         expect(hotelServiceMock.create).toHaveBeenCalled();
-        expect(routerMock.navigate).toHaveBeenCalledWith(['/hotels/hotel-test/images']);
+        expect(component.hotelImages.assignRoomIds).toHaveBeenCalled();
+        expect(dialogServiceMock.infoDialog).toHaveBeenCalledWith('Éxito', 'El hotel se ha creado correctamente.');
+        expect(routerMock.navigate).toHaveBeenCalledWith(['/']);
     });
 
     it('Room should be added when addRoom is called', () => {
-        const room: Room = { id: 1, name: 'Room 1', description: 'Test', price: 30 };
+        const room: RoomRequest = { name: 'Room 1', description: 'Test', price: 30 };
         component.roomModel = room;
         component.addRoom();
+        expect(component.hotelImages.initializeRoom).toHaveBeenCalledWith(room.name);
         expect(component.hotelModel.rooms.length).toBe(1);
-        expect(component.hotelModel.rooms[0]).toEqual(room);
+        expect(component.hotelModel.rooms[0]).toEqual({ ...room, clientId: 'aaaa-bbbb-cccc' });
     });
 
     it('Room should be removed when removeRoom is called', () => {
@@ -71,6 +90,7 @@ describe('HotelCreateComponent', () => {
         const room2: Room = { id: 1, name: 'Room 2', description: '', price: 50 };
         component.hotelModel.rooms = [room1, room2];
         component.removeRoom(room1);
+        expect(component.hotelImages.deleteRoomImages).toHaveBeenCalled();
         expect(component.hotelModel.rooms.length).toBe(1);
         expect(component.hotelModel.rooms[0]).toEqual(room2);
     });
@@ -79,9 +99,5 @@ describe('HotelCreateComponent', () => {
         expect(component.showForm).toBeFalse();
         component.toggleRoomFormVisibility();
         expect(component.showForm).toBeTrue();
-    });
-
-    it('Cancelling the hotel creation should navigate to the main page', () => {
-
     });
 });
