@@ -4,6 +4,7 @@ import com.urjc.plushotel.dtos.request.HotelFilters;
 import com.urjc.plushotel.dtos.response.HotelDTO;
 import com.urjc.plushotel.dtos.response.HotelImageDTO;
 import com.urjc.plushotel.dtos.response.RoomDTO;
+import com.urjc.plushotel.entities.ImageType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -38,8 +39,8 @@ class HotelRoomCardServiceTest {
     @Test
     void getHotelsInfoTest() {
 
-        HotelImageDTO image1 = new HotelImageDTO(1L, "url1", 1L, 0);
-        HotelImageDTO image2 = new HotelImageDTO(3L, "url3", 2L, 0);
+        HotelImageDTO image1 = new HotelImageDTO(1L, "url1", 1L, 0, ImageType.HOTEL);
+        HotelImageDTO image2 = new HotelImageDTO(3L, "url3", 2L, 0, ImageType.HOTEL);
 
         List<HotelImageDTO> images = List.of(image1, image2);
 
@@ -88,8 +89,8 @@ class HotelRoomCardServiceTest {
     @Test
     void getHotelRoomsInfoTest() {
 
-        HotelImageDTO image1 = new HotelImageDTO(1L, "url1", 1L, 1L, 0);
-        HotelImageDTO image2 = new HotelImageDTO(2L, "url2", 1L, 2L, 0);
+        HotelImageDTO image1 = new HotelImageDTO(1L, "url1", 1L, 1L, 0, ImageType.ROOM);
+        HotelImageDTO image2 = new HotelImageDTO(2L, "url2", 1L, 2L, 0, ImageType.ROOM);
 
         List<HotelImageDTO> images = List.of(image1, image2);
 

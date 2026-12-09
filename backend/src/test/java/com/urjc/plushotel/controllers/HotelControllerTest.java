@@ -5,7 +5,7 @@ import com.urjc.plushotel.config.SecurityConfig;
 import com.urjc.plushotel.dtos.request.HotelFilters;
 import com.urjc.plushotel.dtos.request.HotelRequest;
 import com.urjc.plushotel.dtos.response.HotelDTO;
-import com.urjc.plushotel.entities.Hotel;
+import com.urjc.plushotel.dtos.response.RoomDTO;
 import com.urjc.plushotel.entities.Room;
 import com.urjc.plushotel.exceptions.HotelNotFoundException;
 import com.urjc.plushotel.services.CustomUserDetailsService;
@@ -104,8 +104,8 @@ class HotelControllerTest {
                 "Madrid").address("C/" +
                 " Example 4, Madrid").stars(3).slug("h1").build();
 
-        Hotel savedH1 = new Hotel(1L, "H1", "Hotel1 desc", "España", "Madrid", "C/" +
-                " Example 4, Madrid", 3, "h1", 3.6, new ArrayList<>(), false);
+        HotelDTO savedH1 = new HotelDTO(1L, "H1", "Hotel1 desc", "España", "Madrid", "C/" +
+                " Example 4, Madrid", 3, "h1", 3.6, new ArrayList<>());
 
         when(hotelService.createHotel(any())).thenReturn(savedH1);
 
@@ -131,14 +131,11 @@ class HotelControllerTest {
         request.getRooms().add(room);
         request.getRooms().add(deletedRoom);
 
-        Room updatedRoom = new Room("Updated Room 1", "", BigDecimal.ONE, null);
-        Room newRoom = new Room("Room 2", "", BigDecimal.ONE, null);
+        RoomDTO updatedRoom = new RoomDTO(1L, "Updated Room 1", "Desc", BigDecimal.ONE, "clientId1");
+        RoomDTO newRoom = new RoomDTO(2L, "Room 2", "", BigDecimal.ONE, "clientId2");
 
-        Hotel updatedH1 = new Hotel(1L, "Updated H1", "Hotel1 desc", "España", "Madrid", "C/" +
-                " Example 4, Madrid", 3, "updated-h1", 3.6, new ArrayList<>(), false);
-
-        updatedH1.addRoom(updatedRoom);
-        updatedH1.addRoom(newRoom);
+        HotelDTO updatedH1 = new HotelDTO(1L, "Updated H1", "Hotel1 desc", "España", "Madrid", "C/" +
+                " Example 4, Madrid", 3, "updated-h1", 3.6, List.of(updatedRoom, newRoom));
 
         when(hotelService.updateHotel(any(), anyString())).thenReturn(updatedH1);
 

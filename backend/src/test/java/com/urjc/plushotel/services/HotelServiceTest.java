@@ -100,9 +100,11 @@ class HotelServiceTest {
 
         when(hotelRepository.save(any())).thenReturn(savedHotel);
 
-        Hotel result = hotelService.createHotel(request);
+        HotelDTO result = hotelService.createHotel(request);
 
-        assertEquals(request.getRooms(), result.getRooms());
+        assertEquals(request.getRooms().size(), result.getRooms().size());
+        assertEquals(request.getRooms().getFirst().getName(), result.getRooms().getFirst().getName());
+        assertEquals(request.getRooms().getLast().getName(), result.getRooms().getLast().getName());
 
         verify(hotelRepository, times(1)).save(any(Hotel.class));
     }
@@ -141,7 +143,7 @@ class HotelServiceTest {
         when(hotelRepository.save(any())).thenReturn(updatedH1);
         when(roomService.getRoomEntityById(2L)).thenReturn(r2);
 
-        Hotel updatedHotel = hotelService.updateHotel(request, "h1");
+        HotelDTO updatedHotel = hotelService.updateHotel(request, "h1");
 
         assertEquals(updatedHotel.getName(), updatedH1.getName());
         assertEquals(updatedHotel.getDescription(), updatedH1.getDescription());

@@ -31,7 +31,7 @@ class RoomServiceTest {
     @Test
     void getRoomById() {
         Hotel hotel = new Hotel();
-        Room room = new Room(1L, "room", "desc", BigDecimal.TEN, 3.3, hotel, new ArrayList<>(), false);
+        Room room = new Room(1L, "room", "desc", BigDecimal.TEN, 3.3, hotel, new ArrayList<>(), false, null);
         when(roomRepository.findById(anyLong())).thenReturn(Optional.of(room));
 
         RoomDTO resultRoom = roomService.getRoomById(1L);
