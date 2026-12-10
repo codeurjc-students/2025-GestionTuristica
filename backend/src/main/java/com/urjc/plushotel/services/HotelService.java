@@ -7,14 +7,17 @@ import com.urjc.plushotel.entities.Hotel;
 import com.urjc.plushotel.entities.Reservation;
 import com.urjc.plushotel.entities.Room;
 import com.urjc.plushotel.exceptions.HotelNotFoundException;
+import com.urjc.plushotel.mappers.HotelDTOMapper;
 import com.urjc.plushotel.repositories.HotelRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static com.urjc.plushotel.specifications.HotelSpecifications.*;
 
@@ -49,7 +52,7 @@ public class HotelService {
     }
 
     public HotelDTO getHotelBySlug(String slug) {
-        return convertToDTO(findBySlug(slug));
+        return HotelDTOMapper.hotelCreateDtoMapper(findBySlug(slug));
     }
 
     public Hotel findBySlug(String slug) {
@@ -58,17 +61,20 @@ public class HotelService {
         );
     }
 
-    public Hotel createHotel(HotelRequest hotelRequest) {
+    public HotelDTO createHotel(HotelRequest hotelRequest) {
         Hotel hotel = requestToHotel(hotelRequest);
         if (hotel.getRooms() != null) {
             for (Room room : hotelRequest.getRooms()) {
                 room.setHotel(hotel);
             }
         }
-        return hotelRepository.save(hotel);
+
+        Hotel savedHotel = hotelRepository.save(hotel);
+
+        return HotelDTOMapper.hotelCreateDtoMapper(savedHotel);
     }
 
-    public Hotel updateHotel(HotelRequest hotel, String slug) {
+    public HotelDTO updateHotel(HotelRequest hotel, String slug) {
         Hotel savedHotel = hotelRepository.findBySlug(slug).orElseThrow(
                 () -> new HotelNotFoundException("This hotel doesn't exist")
         );
@@ -81,7 +87,15 @@ public class HotelService {
         savedHotel.setStars(hotel.getStars());
         savedHotel.setSlug(hotel.getSlug());
 
-        Set<Long> updatedRoomIds = new HashSet<>();
+        Set<Long> updatedRoomIds =
+                hotel.getRooms().stream().map(Room::getId).filter(Objects::nonNull).collect(Collectors.toSet());
+
+        List<Room> roomsToDelete =
+                savedHotel.getRooms().stream().filter(room -> (!room.isDeleted() && !updatedRoomIds.contains(room.getId()))).toList();
+
+        for (Room room : roomsToDelete) {
+            deleteRoom(room);
+        }
 
         for (Room roomRequest : hotel.getRooms()) {
             if (roomRequest.getId() == null) {
@@ -92,18 +106,15 @@ public class HotelService {
                 existingRoom.setName(roomRequest.getName());
                 existingRoom.setDescription(roomRequest.getDescription());
                 existingRoom.setPrice(roomRequest.getPrice());
+                existingRoom.setClientId(roomRequest.getClientId());
 
                 updatedRoomIds.add(existingRoom.getId());
             }
         }
 
-        for (Room room : savedHotel.getRooms()) {
-            if (room.getId() != null && !updatedRoomIds.contains(room.getId())) {
-                deleteRoom(room);
-            }
-        }
+        Hotel updatedHotel = hotelRepository.save(savedHotel);
 
-        return hotelRepository.save(savedHotel);
+        return HotelDTOMapper.hotelCreateDtoMapper(updatedHotel);
     }
 
     public void removeHotel(String slug) {

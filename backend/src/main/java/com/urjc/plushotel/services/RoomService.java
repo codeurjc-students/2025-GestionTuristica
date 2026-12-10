@@ -32,11 +32,11 @@ public class RoomService {
     }
 
     public Page<RoomDTO> getRoomsByHotelSlug(String hotelSlug, int pageNumber) {
-        return roomRepository.findByHotel_Slug(hotelSlug, Pageable.ofSize(5).withPage(pageNumber)).map(this::convertToDTO);
+        return roomRepository.findByHotel_SlugAndDeletedFalse(hotelSlug, Pageable.ofSize(5).withPage(pageNumber)).map(this::convertToDTO);
     }
 
     public List<RoomDTO> getNonPaginatedRoomsByHotelSlug(String hotelSlug) {
-        return roomRepository.findByHotel_Slug(hotelSlug).stream().map(this::convertToDTO).toList();
+        return roomRepository.findByHotel_SlugAndDeletedFalse(hotelSlug).stream().map(this::convertToDTO).toList();
     }
 
     public void deleteRoom(Long roomId) {

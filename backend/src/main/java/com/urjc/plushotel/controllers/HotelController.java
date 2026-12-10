@@ -50,8 +50,8 @@ public class HotelController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping(EndpointConstants.HotelsEndpoints.HOTELS_BASE_URL)
-    public ResponseEntity<Hotel> createHotel(@RequestBody HotelRequest hotel) {
-        Hotel savedHotel = hotelService.createHotel(hotel);
+    public ResponseEntity<HotelDTO> createHotel(@RequestBody HotelRequest hotel) {
+        HotelDTO savedHotel = hotelService.createHotel(hotel);
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
                 .path("/{slug}")
@@ -62,8 +62,8 @@ public class HotelController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping(EndpointConstants.HotelsEndpoints.HOTELS_SLUG_URL)
-    public ResponseEntity<Hotel> updateHotel(@RequestBody HotelRequest hotel, @PathVariable String slug) {
-        Hotel updatedHotel = hotelService.updateHotel(hotel, slug);
+    public ResponseEntity<HotelDTO> updateHotel(@RequestBody HotelRequest hotel, @PathVariable String slug) {
+        HotelDTO updatedHotel = hotelService.updateHotel(hotel, slug);
         return ResponseEntity.ok(updatedHotel);
     }
 

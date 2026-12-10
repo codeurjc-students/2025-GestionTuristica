@@ -112,8 +112,8 @@ class ImageControllerTest {
     @Test
     void getHotelImagesTest() throws Exception {
 
-        HotelImageDTO image1 = new HotelImageDTO(1L, "url1.test", 1L, 0);
-        HotelImageDTO image2 = new HotelImageDTO(2L, "url2.test", 1L, 1);
+        HotelImageDTO image1 = new HotelImageDTO(1L, "url1.test", 1L, 0, ImageType.HOTEL);
+        HotelImageDTO image2 = new HotelImageDTO(2L, "url2.test", 1L, 1, ImageType.HOTEL);
 
         when(imageService.getHotelImages("hotel-test")).thenReturn(List.of(image1, image2));
 
@@ -134,8 +134,8 @@ class ImageControllerTest {
     @Test
     void getRoomImagesTest() throws Exception {
 
-        HotelImageDTO image1 = new HotelImageDTO(1L, "url1.test", 1L, 1L, 0);
-        HotelImageDTO image2 = new HotelImageDTO(2L, "url2.test", 1L, 1L, 1);
+        HotelImageDTO image1 = new HotelImageDTO(1L, "url1.test", 1L, 1L, 0, ImageType.ROOM);
+        HotelImageDTO image2 = new HotelImageDTO(2L, "url2.test", 1L, 1L, 1, ImageType.ROOM);
 
         when(imageService.getImagesByRoomId(1L)).thenReturn(List.of(image1, image2));
 
@@ -161,7 +161,7 @@ class ImageControllerTest {
 
         HotelImageUpdateRequest request = new HotelImageUpdateRequest(null, ImageType.HOTEL, 2);
 
-        HotelImageDTO updatedImage = new HotelImageDTO(1L, "url1.test", 1L, 2);
+        HotelImageDTO updatedImage = new HotelImageDTO(1L, "url1.test", 1L, 2, ImageType.HOTEL);
 
         when(imageService.updateImage(eq(1L), any(HotelImageUpdateRequest.class))).thenReturn(updatedImage);
 
@@ -254,7 +254,7 @@ class ImageControllerTest {
 
         HotelImageUpdateRequest request = new HotelImageUpdateRequest(null, ImageType.HOTEL, 2);
 
-        HotelImageDTO updatedImage = new HotelImageDTO(1L, "url1.test", 1L, 2);
+        HotelImageDTO updatedImage = new HotelImageDTO(1L, "url1.test", 1L, 2, ImageType.HOTEL);
 
         when(imageService.updateImage(eq(1L), any(HotelImageUpdateRequest.class))).thenReturn(updatedImage);
 

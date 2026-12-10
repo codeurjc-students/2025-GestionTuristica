@@ -60,7 +60,7 @@ public class ImageService {
 
         return images.stream().map(
                 img -> new HotelImageDTO(img.getId(), minioService.getImageUrl(img.getFileName()),
-                        img.getHotel().getId(), img.getRoom().getId(), img.getPosition())
+                        img.getHotel().getId(), img.getRoom().getId(), img.getPosition(), img.getType())
         ).toList();
     }
 
@@ -70,7 +70,7 @@ public class ImageService {
 
         return images.stream().map(
                 img -> new HotelImageDTO(img.getId(), minioService.getImageUrl(img.getFileName()),
-                        img.getHotel().getId(), img.getPosition())
+                        img.getHotel().getId(), img.getPosition(), img.getType())
         ).toList();
     }
 
@@ -80,7 +80,7 @@ public class ImageService {
 
         return images.stream().map(
                 img -> new HotelImageDTO(img.getId(), minioService.getImageUrl(img.getFileName()),
-                        img.getHotel().getId(), img.getRoom().getId(), img.getPosition())
+                        img.getHotel().getId(), img.getRoom().getId(), img.getPosition(), img.getType())
         ).toList();
     }
 
@@ -90,7 +90,7 @@ public class ImageService {
 
         return images.stream().map(
                 img -> new HotelImageDTO(img.getId(), minioService.getImageUrl(img.getFileName()),
-                        img.getHotel().getId(), img.getPosition())
+                        img.getHotel().getId(), img.getPosition(), img.getType())
         ).toList();
     }
 
@@ -124,6 +124,6 @@ public class ImageService {
         Long roomId = savedImage.getRoom() != null ? savedImage.getRoom().getId() : null;
 
         return new HotelImageDTO(savedImage.getId(), minioService.getImageUrl(savedImage.getFileName()),
-                savedImage.getHotel().getId(), roomId, savedImage.getPosition());
+                savedImage.getHotel().getId(), roomId, savedImage.getPosition(), savedImage.getType());
     }
 }

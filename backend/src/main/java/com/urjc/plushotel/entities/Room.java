@@ -8,6 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -33,8 +34,10 @@ public class Room {
     private Hotel hotel;
     @OneToMany(mappedBy = "room", cascade = CascadeType.DETACH, orphanRemoval = true)
     @JsonIgnore
-    private List<Reservation> reservations;
+    private List<Reservation> reservations = new ArrayList<>();
     private boolean deleted = false;
+    @Transient
+    private String clientId;
 
     public Room(String name, String description, BigDecimal price, Hotel hotel) {
         this.name = name;

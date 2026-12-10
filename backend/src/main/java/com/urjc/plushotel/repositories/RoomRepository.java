@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface RoomRepository extends JpaRepository<Room, Long> {
 
-    Page<Room> findByHotel_Slug(String hotelSlug, Pageable pageable);
+    Page<Room> findByHotel_SlugAndDeletedFalse(String hotelSlug, Pageable pageable);
 
-    List<Room> findByHotel_Slug(String hotelSlug);
+    List<Room> findByHotel_SlugAndDeletedFalse(String hotelSlug);
 }
