@@ -8,6 +8,7 @@ import io.minio.errors.MinioException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -16,6 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -39,7 +41,6 @@ class MinioServiceTest {
 
         MultipartFile file = mock(MultipartFile.class);
 
-        when(file.getOriginalFilename()).thenReturn("image.jpg");
         when(file.getInputStream()).thenReturn(new ByteArrayInputStream("image".getBytes()));
         when(file.getSize()).thenReturn(8L);
         when(file.getContentType()).thenReturn("image/jpeg");
@@ -47,7 +48,12 @@ class MinioServiceTest {
         String fileName = minioService.uploadImage(file);
 
         assertNotNull(fileName);
-        assertEquals("image.jpg", fileName);
+        assertDoesNotThrow(() -> UUID.fromString(fileName));
+
+        ArgumentCaptor<PutObjectArgs> captor = ArgumentCaptor.forClass(PutObjectArgs.class);
+        verify(minioClient).putObject(captor.capture());
+
+        assertEquals(fileName, captor.getValue().object());
 
         verify(minioClient, times(1)).putObject(any());
     }
@@ -56,7 +62,6 @@ class MinioServiceTest {
     void uploadImageMinioExceptionTest() throws MinioException, IOException {
 
         MultipartFile file = mock(MultipartFile.class);
-        when(file.getOriginalFilename()).thenReturn("image.jpg");
         when(file.getInputStream()).thenReturn(new ByteArrayInputStream("image".getBytes()));
         when(file.getSize()).thenReturn(8L);
         when(file.getContentType()).thenReturn("image/jpeg");
@@ -73,7 +78,6 @@ class MinioServiceTest {
 
         MultipartFile file = mock(MultipartFile.class);
 
-        when(file.getOriginalFilename()).thenReturn("image.jpg");
         when(file.getInputStream()).thenThrow(IOException.class);
 
         assertThrows(MinioErrorException.class, () -> minioService.uploadImage(file));
