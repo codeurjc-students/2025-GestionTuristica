@@ -3,43 +3,31 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, ViewChild } from '@angular/c
 import { Room, RoomService } from '../../services/room.service';
 import { ReservationService, ReservedRange } from '../../services/reservation.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MatDatepickerModule, MatDateRangePicker } from '@angular/material/datepicker';
-import { MatInputModule } from '@angular/material/input';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatNativeDateModule } from '@angular/material/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { Review, ReviewService } from '../../services/review.service';
 import { Image } from '../../services/image-service';
 import { A11yModule } from "@angular/cdk/a11y";
-
+import { Datepicker } from '../datepicker/datepicker';
+import { DialogService } from '../../services/dialog.service';
 
 @Component({
   selector: 'app-room-detail',
   imports: [
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
-    A11yModule],
+    A11yModule,
+    Datepicker
+  ],
   templateUrl: './room-detail.html',
   styleUrl: './room-detail.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class RoomDetail implements OnInit {
-  @ViewChild('picker') picker!: MatDateRangePicker<Date>;
+  @ViewChild(Datepicker) datepicker!: Datepicker;
   roomId!: number;
   room!: Room;
   reservationStartDate?: Date;
   reservationEndDate?: Date;
   totalPrice?: number;
   nights: number = 0;
-  dateRange = new FormGroup({
-    start: new FormControl<Date | null>(null),
-    end: new FormControl<Date | null>(null)
-  });
-  minDate = new Date();
   reservedDates: ReservedRange[] = [];
   reviews: Review[] = [];
   images: Image[] = [];
@@ -70,7 +58,8 @@ export class RoomDetail implements OnInit {
     private readonly router: Router,
     private readonly authService: AuthService,
     private readonly reviewService: ReviewService,
-    private readonly imageService: ImageService
+    private readonly imageService: ImageService,
+    private readonly dialogService: DialogService
   ) { };
 
   ngOnInit(): void {
@@ -95,24 +84,6 @@ export class RoomDetail implements OnInit {
       }
     });
 
-    this.dateRange.valueChanges.subscribe(({ start, end }) => {
-      if (start && end) {
-        if (this.checkOverlapedDates(this.normalizeDate(start), this.normalizeDate(end))) {
-          alert('Las fechas seleccionadas contienen fechas ya reservadas. Por favor, elija otras fechas.');
-
-          this.picker.close();
-          setTimeout(() =>
-            this.dateRange.patchValue({ start: null, end: null })
-          );
-          this.totalPrice = undefined;
-          this.nights = 0;
-          return;
-        }
-
-        this.calculatePrice(start, end);
-      }
-    });
-
     this.loadReviews(this.pageNumber);
   }
 
@@ -127,13 +98,15 @@ export class RoomDetail implements OnInit {
       this.router.navigate(['/login']);
       return;
     }
-    const startDate = this.dateToString(this.dateRange.get('start')?.value!);
-    const endDate = this.dateToString(this.dateRange.get('end')?.value!);
-    const reservationRequest = { startDate: startDate, endDate: endDate }
-    this.reservationService.reserveRoom(this.roomId, reservationRequest).subscribe({
-      next: () => void this.router.navigate(['/']),
-      error: (err) => console.error(err)
-    });
+    if (this.reservationStartDate && this.reservationEndDate) {
+      const startDate = this.dateToString(this.reservationStartDate);
+      const endDate = this.dateToString(this.reservationEndDate);
+      const reservationRequest = { startDate: startDate, endDate: endDate }
+      this.reservationService.reserveRoom(this.roomId, reservationRequest).subscribe({
+        next: () => void this.router.navigate(['/']),
+        error: (err) => console.error(err)
+      });
+    }
   }
 
   dateToString(date: Date): string {
@@ -141,6 +114,24 @@ export class RoomDetail implements OnInit {
     const month = (date.getMonth() + 1).toString().padStart(2, '0');
     const day = date.getDate().toString().padStart(2, '0');
     return `${year}-${month}-${day}`;
+  }
+
+  onDatesSelected(event: ReservedRange) {
+    const start = this.normalizeDate(event.startDate);
+    const end = this.normalizeDate(event.endDate);
+
+    if (this.checkOverlapedDates(start, end)) {
+      this.dialogService.infoDialog('Error', 'Las fechas seleccionadas contienen fechas ya reservadas. Por favor, elija otras fechas.');
+      this.datepicker.clearSelection();
+      this.totalPrice = undefined;
+      this.nights = 0;
+      return;
+    }
+
+    this.reservationStartDate = start;
+    this.reservationEndDate = end;
+
+    this.calculatePrice(start, end);
   }
 
   private calculatePrice(start: Date, end: Date) {
