@@ -1,0 +1,11 @@
+<div class="date-range-picker-wrapper">
+  <ngx-daterangepicker-material
+    [minDate]="minDate"
+    [isCustomDate]="customDateInfo"
+    [autoApply]="true"
+    [linkedCalendars]="true"
+    [customRangeDirection]="true"
+    (datesUpdated)="onRangeSelected($event)"
+  >
+  </ngx-daterangepicker-material>
+</div>
