@@ -7,6 +7,8 @@ import { ReservationService } from '../../services/reservation.service';
 import { provideHttpClient } from '@angular/common/http';
 import { RequestService } from '../../services/request.service';
 import { Room } from '../../services/hotel.service';
+import { Datepicker } from '../datepicker/datepicker';
+import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
 
 describe('ReservationEdit', () => {
   let component: ReservationEdit;
@@ -16,6 +18,7 @@ describe('ReservationEdit', () => {
   let routerMock: any;
   let activatedRouteMock: any;
   let requestServiceMock: any;
+  let datepickerMock: any;
 
   const mockReservedRanges = [
     { startDate: new Date(2025, 11, 24), endDate: new Date(2025, 11, 26) },
@@ -70,16 +73,21 @@ describe('ReservationEdit', () => {
 
     requestServiceMock = {
       createRequest: jasmine.createSpy('requestServiceMock').and.returnValue(of({}))
+    };
+
+    datepickerMock = {
+      clearSelection: jasmine.createSpy('clearSelection')
     }
 
     await TestBed.configureTestingModule({
-      imports: [ReservationEdit],
+      imports: [ReservationEdit, NgxDaterangepickerMd.forRoot()],
       providers: [
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: RoomService, useValue: roomServiceMock },
         { provide: ReservationService, useValue: reservationServiceMock },
         { provide: Router, useValue: routerMock },
         { provide: RequestService, useValue: requestServiceMock },
+        { provide: Datepicker, useValue: datepickerMock },
         provideHttpClient()
       ]
     }).compileComponents();
@@ -104,7 +112,7 @@ describe('ReservationEdit', () => {
 
   it('updateReservation should call updateReservation service method', () => {
 
-    component.dateRange.setValue({ start: new Date(2026, 0, 5), end: new Date(2026, 0, 10) });
+    component.onDatesSelected({ startDate: new Date(2026, 0, 5), endDate: new Date(2026, 0, 10) });
 
     component.updateReservation();
 
@@ -114,7 +122,7 @@ describe('ReservationEdit', () => {
 
   it('user update should call request service createReservation', () => {
     component.userAdmin = false;
-    component.dateRange.setValue({ start: new Date(2026, 0, 5), end: new Date(2026, 0, 10) });
+    component.onDatesSelected({ startDate: new Date(2026, 0, 5), endDate: new Date(2026, 0, 10) });
 
     component.requestModification();
     expect(requestServiceMock.createRequest).toHaveBeenCalled();
