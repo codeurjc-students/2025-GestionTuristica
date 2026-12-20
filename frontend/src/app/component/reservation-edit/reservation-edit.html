@@ -4,30 +4,24 @@
 		<h3 class="section-subtitle">Seleccionar nuevas fechas de reserva</h3>
 
 		<div class="date-picker-wrapper">
-			<div [formGroup]="dateRange">
-				<mat-form-field appearance="fill">
-					<mat-label>Fechas reserva</mat-label>
-					<mat-date-range-input [rangePicker]="picker" [min]="minDate" [dateFilter]="dateFilter">
-							<input matStartDate formControlName="start" placeholder="Fecha entrada">
-							<input matEndDate formControlName="end" placeholder="Fecha salida">
-					</mat-date-range-input>
-					<mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-					<mat-date-range-picker #picker></mat-date-range-picker>
-				</mat-form-field>
-			</div>
+			<app-datepicker [reservedDates]="reservedDates" (selectedRange)="onDatesSelected($event)"></app-datepicker>
 		</div>
 
 		<div class="actions">
 			@if (nights > 0) {
+				<div class="reservation-update-info">
+					<p>Fechas de reserva actuales: {{actualReservedRange.startDate.toLocaleDateString()}} - {{actualReservedRange.endDate.toLocaleDateString()}}</p>
+					<p>Nuevas fechas de reserva: {{reservationStartDate?.toLocaleDateString()}} - {{reservationEndDate?.toLocaleDateString()}}</p>
+					@if (priceDifference > 0) {
+						<p>La nueva reserva tendrá un coste adicional de {{priceDifference}} €</p>
+					} @else if (priceDifference < 0) {
+						<p>Se le reembolsarán {{priceDifference * -1}} €</p>
+					}
+				</div>
 				@if (userAdmin){
 				<button class="primary-button" type="button" (click)="updateReservation()">Guardar cambios</button>
 				} @else {
 				<button class="primary-button" type="button" (click)="requestModification()">Solicitar modificación</button>
-				}
-				@if (priceDifference > 0) {
-					<p>La nueva reserva tendrá un coste adicional de {{priceDifference}} €</p>
-				} @else if (priceDifference < 0) {
-					<p>Se le reembolsarán {{priceDifference * -1}} €</p>
 				}
 			}
 			<button class="secondary-button" type="button" (click)="cancel()">Cancelar</button>
