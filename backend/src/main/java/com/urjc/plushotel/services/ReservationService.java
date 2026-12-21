@@ -89,7 +89,9 @@ public class ReservationService {
                         generateReservationCode(),
                         room,
                         user,
-                        reservationPrice
+                        reservationPrice,
+                        request.getStartDate(),
+                        request.getEndDate()
                 );
 
         emailService.sendReservationConfirmation(convertToEmailDTO(reservation));

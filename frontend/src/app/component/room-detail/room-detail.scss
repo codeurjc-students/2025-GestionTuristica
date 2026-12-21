@@ -104,34 +104,6 @@ swiper-slide img {
     height: 80%;
 }
 
-::ng-deep .mat-calendar-body-disabled .mat-calendar-body-cell-content {
-    background-color: rgb(255, 150, 150);
-}
-
-::ng-deep .mat-calendar-body-range-start::before {
-    background-color: rgb(140, 205, 245);
-}
-
-::ng-deep .mat-calendar-body-range-start::after {
-    background-color: rgb(140, 205, 245);
-}
-
-::ng-deep .mat-calendar-body-range-end::before {
-    background-color: rgb(140, 205, 245);
-}
-
-::ng-deep .mat-calendar-body-range-end::after {
-    background-color: rgb(140, 205, 245);
-}
-
-::ng-deep .mat-calendar-body-in-range::before {
-    background-color: rgb(140, 205, 245);
-}
-
-::ng-deep .mat-calendar-body-in-range::after {
-    background-color: rgb(140, 205, 245);
-}
-
 .reservation-date-picker mat-form-field {
     width: 100%;
 }

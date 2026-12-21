@@ -1,30 +1,23 @@
 import { ModificationRequestCreation, RequestService } from './../../services/request.service';
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { MatDatepickerModule, MatDateRangePicker } from '@angular/material/datepicker';
-import { FormGroup, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ReservationRequest, Reservation, ReservationService, ReservedRange } from '../../services/reservation.service';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
-import { MatNativeDateModule } from '@angular/material/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { RoomService } from '../../services/room.service';
 import { Room } from '../../services/hotel.service';
 import { AuthService } from '../../services/auth.service';
+import { Datepicker } from '../datepicker/datepicker';
+import { DialogService } from '../../services/dialog.service';
 
 @Component({
   selector: 'app-reservation-edit',
   imports: [
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatDatepickerModule,
-    MatNativeDateModule
+    Datepicker
   ],
   templateUrl: './reservation-edit.html',
   styleUrl: './reservation-edit.scss'
 })
 export class ReservationEdit implements OnInit {
-  @ViewChild('picker') picker!: MatDateRangePicker<Date>;
+  @ViewChild(Datepicker) datepicker!: Datepicker;
   userAdmin!: boolean;
   reservationIdentifier!: string;
   reservation!: Reservation;
@@ -33,10 +26,6 @@ export class ReservationEdit implements OnInit {
   reservationStartDate?: Date;
   reservationEndDate?: Date;
   nights: number = 0;
-  dateRange = new FormGroup({
-    start: new FormControl<Date | null>(null),
-    end: new FormControl<Date | null>(null)
-  });
   actualReservedRange!: ReservedRange;
   minDate = new Date();
   reservedDates: ReservedRange[] = [];
@@ -62,7 +51,8 @@ export class ReservationEdit implements OnInit {
     private readonly router: Router,
     private readonly requestService: RequestService,
     private readonly roomService: RoomService,
-    private readonly authService: AuthService
+    private readonly authService: AuthService,
+    private readonly dialogService: DialogService
   ) { };
 
   ngOnInit(): void {
@@ -85,23 +75,6 @@ export class ReservationEdit implements OnInit {
         });
       },
       error: () => this.router.navigate(['/error'])
-    });
-
-    this.dateRange.valueChanges.subscribe(({ start, end }) => {
-      if (start && end) {
-        if (this.checkOverlapedDates(this.normalizeDate(start), this.normalizeDate(end))) {
-          alert('Las fechas seleccionadas contienen fechas ya reservadas. Por favor, elija otras fechas.');
-
-          this.picker.close();
-          setTimeout(() =>
-            this.dateRange.patchValue({ start: null, end: null })
-          );
-          this.nights = 0;
-          return;
-        }
-
-        this.calculatePrice(start, end);
-      }
     });
   }
 
@@ -141,31 +114,53 @@ export class ReservationEdit implements OnInit {
   }
 
   updateReservation() {
-    const newStartDate = this.dateToString(this.dateRange.get('start')?.value!);
-    const newEndDate = this.dateToString(this.dateRange.get('end')?.value!);
-    const reservationRequest = { startDate: newStartDate, endDate: newEndDate } as Partial<ReservationRequest>;
-    this.reservationService.updateReservation(this.reservation.reservationIdentifier, reservationRequest).subscribe({
-      next: () => void this.router.navigate(['/']),
-      error: () => this.router.navigate(['/error'])
-    })
+    if (this.reservationStartDate && this.reservationEndDate) {
+      const newStartDate = this.dateToString(this.reservationStartDate);
+      const newEndDate = this.dateToString(this.reservationEndDate);
+      const reservationRequest = { startDate: newStartDate, endDate: newEndDate } as Partial<ReservationRequest>;
+      this.reservationService.updateReservation(this.reservation.reservationIdentifier, reservationRequest).subscribe({
+        next: () => void this.router.navigate(['/']),
+        error: () => this.router.navigate(['/error'])
+      })
+    }
   }
 
   requestModification() {
-    const newStartDate = this.dateToString(this.dateRange.get('start')?.value!);
-    const newEndDate = this.dateToString(this.dateRange.get('end')?.value!);
-    const userEmail = this.reservation.userEmail;
-    const reservationIdentifier = this.reservation.reservationIdentifier;
-    const modificationRequest: ModificationRequestCreation = {
-      type: 'MODIFICATION',
-      requestedStartDate: newStartDate,
-      requestedEndDate: newEndDate,
-      userEmail: userEmail,
-      reservationIdentifier: reservationIdentifier
-    };
-    this.requestService.createRequest(modificationRequest).subscribe({
-      next: () => void this.router.navigate(['/']),
-      error: () => this.router.navigate(['/error'])
-    })
+    if (this.reservationStartDate && this.reservationEndDate) {
+      const newStartDate = this.dateToString(this.reservationStartDate);
+      const newEndDate = this.dateToString(this.reservationEndDate);
+      const userEmail = this.reservation.userEmail;
+      const reservationIdentifier = this.reservation.reservationIdentifier;
+      const modificationRequest: ModificationRequestCreation = {
+        type: 'MODIFICATION',
+        requestedStartDate: newStartDate,
+        requestedEndDate: newEndDate,
+        userEmail: userEmail,
+        reservationIdentifier: reservationIdentifier
+      };
+      this.requestService.createRequest(modificationRequest).subscribe({
+        next: () => void this.router.navigate(['/']),
+        error: () => this.router.navigate(['/error'])
+      })
+    }
+  }
+
+  onDatesSelected(event: ReservedRange) {
+    const start = this.normalizeDate(event.startDate);
+    const end = this.normalizeDate(event.endDate);
+
+    if (this.checkOverlapedDates(start, end)) {
+      this.dialogService.infoDialog('Error', 'Las fechas seleccionadas contienen fechas ya reservadas. Por favor, elija otras fechas.');
+      this.datepicker.clearSelection();
+      this.nights = 0;
+      this.priceDifference = 0;
+      return;
+    }
+
+    this.reservationStartDate = start;
+    this.reservationEndDate = end;
+
+    this.calculatePrice(start, end);
   }
 
   private calculatePrice(start: Date, end: Date) {

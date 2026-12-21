@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RoomDetail } from './room-detail';
 import { Room } from '../../services/hotel.service';
@@ -8,6 +8,8 @@ import { RoomService } from '../../services/room.service';
 import { ReservationService } from '../../services/reservation.service';
 import { provideHttpClient } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
+import { DialogService } from '../../services/dialog.service';
+import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
 
 describe('RoomDetail', () => {
   let component: RoomDetail;
@@ -17,6 +19,7 @@ describe('RoomDetail', () => {
   let routerMock: any;
   let activatedRouteMock: any;
   let authServiceMock: any;
+  let dialogServiceMock: any;
 
   const mockRoom: Room = {
     id: 1,
@@ -27,8 +30,8 @@ describe('RoomDetail', () => {
   }
 
   const mockReservedRanges = [
-    {startDate: new Date(2025,11,24), endDate: new Date(2025,11,26)},
-    {startDate: new Date(2025,11,28), endDate: new Date(2025,11,31)}
+    { startDate: new Date(2025, 11, 24), endDate: new Date(2025, 11, 26) },
+    { startDate: new Date(2025, 11, 28), endDate: new Date(2025, 11, 31) }
   ]
 
   beforeEach(async () => {
@@ -58,21 +61,29 @@ describe('RoomDetail', () => {
       isAuthenticated: jasmine.createSpy().and.returnValue(true)
     };
 
+    dialogServiceMock = {
+      infoDialog: jasmine.createSpy().and.returnValue(of({}))
+    };
+
     await TestBed.configureTestingModule({
-      imports: [RoomDetail],
+      imports: [RoomDetail, NgxDaterangepickerMd.forRoot()],
       providers: [
         { provide: ActivatedRoute, useValue: activatedRouteMock },
         { provide: RoomService, useValue: roomServiceMock },
         { provide: ReservationService, useValue: reservationServiceMock },
         { provide: Router, useValue: routerMock },
-        { provide: AuthService, useValue: authServiceMock},
+        { provide: AuthService, useValue: authServiceMock },
+        { provide: DialogService, useValue: dialogServiceMock },
         provideHttpClient()
       ]
-    }).compileComponents();
+    })
+      .compileComponents();
 
     fixture = TestBed.createComponent(RoomDetail);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    spyOn(component.datepicker, 'clearSelection');
   });
 
   it('should create', () => {
@@ -87,7 +98,7 @@ describe('RoomDetail', () => {
   });
 
   it('should reserve room and navigate on success', () => {
-    component.dateRange.patchValue({start: new Date(2026,0,1), end: new Date(2026,0,4)});
+    component.onDatesSelected({ startDate: new Date(2026, 0, 1), endDate: new Date(2026, 0, 4) });
     component.reserveRoom();
 
     expect(reservationServiceMock.reserveRoom).toHaveBeenCalled();
@@ -99,12 +110,11 @@ describe('RoomDetail', () => {
     expect(routerMock.navigate).toHaveBeenCalled();
   });
 
-  it('should block overlaped dates and show alert', fakeAsync(() => {
-    spyOn(globalThis, 'alert');
-    component.dateRange.patchValue({start: new Date(2025,11,25), end: new Date(2025,11,29)});
-    tick();
-    expect(globalThis.alert).toHaveBeenCalledWith('Las fechas seleccionadas contienen fechas ya reservadas. Por favor, elija otras fechas.');
-    expect(component.dateRange.get('start')?.value).toBeNull();
-    expect(component.dateRange.get('end')?.value).toBeNull();
-  }));
+  it('should block overlaped dates and create a dialog', () => {
+    component.onDatesSelected({ startDate: new Date(2025, 11, 25), endDate: new Date(2025, 11, 29) });
+    expect(dialogServiceMock.infoDialog).toHaveBeenCalledWith('Error', 'Las fechas seleccionadas contienen fechas ya reservadas. Por favor, elija otras fechas.');
+    expect(component.datepicker.clearSelection).toHaveBeenCalled();
+    expect(component.reservationStartDate).toBeUndefined();
+    expect(component.reservationEndDate).toBeUndefined();
+  });
 });

@@ -48,6 +48,15 @@ public class Reservation {
         this.price = price;
     }
 
+    public Reservation(String reservationIdentifier, Room room, User user, BigDecimal price, LocalDate startDate, LocalDate endDate) {
+        this.reservationIdentifier = reservationIdentifier;
+        this.room = room;
+        this.user = user;
+        this.price = price;
+        this.startDate = startDate;
+        this.endDate = endDate;
+    }
+
     public Reservation(String reservationIdentifier, Room room, User user, BigDecimal price, boolean reviewed,
                        LocalDateTime createdAt, LocalDate startDate, LocalDate endDate, ReservationStatus status) {
         this.reservationIdentifier = reservationIdentifier;
