@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { DaterangepickerComponent, NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
 import { ReservedRange } from '../../services/reservation.service';
-import dayjs, { Dayjs } from 'dayjs';
+import dayjs, { Dayjs } from 'dayjs/esm';
 @Component({
   selector: 'app-datepicker',
   imports: [NgxDaterangepickerMd],
