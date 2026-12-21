@@ -7,7 +7,6 @@ import { ReservationService } from '../../services/reservation.service';
 import { provideHttpClient } from '@angular/common/http';
 import { RequestService } from '../../services/request.service';
 import { Room } from '../../services/hotel.service';
-import { Datepicker } from '../datepicker/datepicker';
 import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
 
 describe('ReservationEdit', () => {
@@ -18,7 +17,6 @@ describe('ReservationEdit', () => {
   let routerMock: any;
   let activatedRouteMock: any;
   let requestServiceMock: any;
-  let datepickerMock: any;
 
   const mockReservedRanges = [
     { startDate: new Date(2025, 11, 24), endDate: new Date(2025, 11, 26) },
@@ -75,10 +73,6 @@ describe('ReservationEdit', () => {
       createRequest: jasmine.createSpy('requestServiceMock').and.returnValue(of({}))
     };
 
-    datepickerMock = {
-      clearSelection: jasmine.createSpy('clearSelection')
-    }
-
     await TestBed.configureTestingModule({
       imports: [ReservationEdit, NgxDaterangepickerMd.forRoot()],
       providers: [
@@ -87,7 +81,6 @@ describe('ReservationEdit', () => {
         { provide: ReservationService, useValue: reservationServiceMock },
         { provide: Router, useValue: routerMock },
         { provide: RequestService, useValue: requestServiceMock },
-        { provide: Datepicker, useValue: datepickerMock },
         provideHttpClient()
       ]
     }).compileComponents();

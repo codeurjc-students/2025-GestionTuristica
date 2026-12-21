@@ -9,7 +9,6 @@ import { ReservationService } from '../../services/reservation.service';
 import { provideHttpClient } from '@angular/common/http';
 import { AuthService } from '../../services/auth.service';
 import { DialogService } from '../../services/dialog.service';
-import { Datepicker } from '../datepicker/datepicker';
 import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
 
 describe('RoomDetail', () => {
@@ -21,7 +20,6 @@ describe('RoomDetail', () => {
   let activatedRouteMock: any;
   let authServiceMock: any;
   let dialogServiceMock: any;
-  let datepickerMock: any;
 
   const mockRoom: Room = {
     id: 1,
@@ -67,10 +65,6 @@ describe('RoomDetail', () => {
       infoDialog: jasmine.createSpy().and.returnValue(of({}))
     };
 
-    datepickerMock = {
-      clearSelection: jasmine.createSpy('clearSelection')
-    }
-
     await TestBed.configureTestingModule({
       imports: [RoomDetail, NgxDaterangepickerMd.forRoot()],
       providers: [
@@ -80,7 +74,6 @@ describe('RoomDetail', () => {
         { provide: Router, useValue: routerMock },
         { provide: AuthService, useValue: authServiceMock },
         { provide: DialogService, useValue: dialogServiceMock },
-        { provide: Datepicker, useValue: datepickerMock },
         provideHttpClient()
       ]
     })
